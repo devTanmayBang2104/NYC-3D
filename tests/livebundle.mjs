@@ -13,14 +13,27 @@ for(const [file,protocol] of [['index.html','https:'],['downloads/Lower-Manhatta
  for(const script of document.querySelectorAll('script'))vm.runInContext(script.textContent,ctx)
  drain();
  assert.equal(byId('place').textContent,'New York Harbor')
- for(const x of [-1,1]){
-  for(let i=0;i<19;i++){
+ for(const [delta,count,place,hash] of [
+  [-120,19,'Lower Manhattan',''],[-120,30,'Central Park','#central-park'],
+  [120,30,'Lower Manhattan',''],[120,19,'Liberty Island','#liberty-island']
+ ]){
+  for(let i=0;i<count;i++){
    const e=new window.Event('wheel',{bubbles:true,cancelable:true})
-   Object.assign(e,{deltaMode:0,deltaY:120*x});byId('stage').dispatchEvent(e);drain()
+   Object.assign(e,{deltaMode:0,deltaY:delta});byId('stage').dispatchEvent(e);drain()
    const s=byId('preview').getAttribute('src');assert(protocol==='https:'?fs.existsSync(site+s):s.startsWith('data:image/webp'))
   }
   now+=500
-  assert.equal(byId('place').textContent,x===-1?'Lower Manhattan':'Liberty Island')
+  assert.equal(byId('place').textContent,place)
+  assert.equal(location.hash,hash)
  }
+ byId('parkJump').click();drain()
+ assert.equal(location.hash,'#central-park')
+ const morning=byId('preview').getAttribute('src')
+ document.querySelectorAll('.period')[2].click();drain()
+ const night=byId('preview').getAttribute('src')
+ assert.notEqual(morning,night)
+ assert(protocol==='https:'?fs.existsSync(site+night):night.startsWith('data:image/webp'))
+ byId('parkJump').click();drain()
+ assert.equal(byId('place').textContent,'Lower Manhattan')
  console.log('PASS',file,'sharing, scrolling and fallback renders')
 }

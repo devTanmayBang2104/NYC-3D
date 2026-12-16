@@ -1,7 +1,7 @@
 {
   "name": "nyc-3d",
   "version": "1.0.0",
-  "description": "Interactive 3D journey across New York Harbor from Lower Manhattan to Liberty Island",
+  "description": "Interactive 3D journey from Central Park through Midtown and Lower Manhattan to Liberty Island",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22" },

@@ -4,11 +4,11 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <meta name="theme-color" content="#122538"/>
-<title>Lower Manhattan &amp; Liberty Island • Interactive 3D</title>
+<title>Central Park, Lower Manhattan &amp; Liberty Island • Interactive 3D</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317293b'/%3E%3Cpath stroke='white' stroke-width='2' fill='none' d='M4 26h24M7 26V14h4m1 12L13 8h5l1 18m-3-18V3m4 14h5v9'/%3E%3C/svg%3E"/>
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;--pad:clamp(20px,2.5vw,40px);--ink:#f8fafc;--bg:rgba(13,25,37,.75);--border:#ffffff38;--ring:0 0 0 3px #101d30,0 0 0 6px #ffe8a9}
+:root{color-scheme:dark;--pad:clamp(20px,2.5vw,40px);--left:max(var(--pad),env(safe-area-inset-left));--right:max(var(--pad),env(safe-area-inset-right));--top:calc(max(20px,env(safe-area-inset-top)) + .65vw);--menu:55px;--ink:#f8fafc;--bg:rgba(13,25,37,.75);--border:#ffffff38;--ring:0 0 0 3px #101d30,0 0 0 6px #ffe8a9}
 html,body,main{margin:0;overflow:hidden;position:fixed;inset:0;width:100%;height:100%;background:#142537;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 main{isolation:isolate;user-select:none;-webkit-user-select:none}
 button,a{color:inherit;font:inherit;-webkit-appearance:none;text-decoration:none;cursor:pointer;touch-action:manipulation}
@@ -26,12 +26,12 @@ svg{fill:none;stroke:currentColor;stroke-width:1.72;stroke-linecap:round;stroke-
 #preview{object-fit:cover;pointer-events:none;transition:opacity .45s;opacity:1}
 #preview.off{opacity:0}
 .shade{background:linear-gradient(180deg,#0815238a,#0c1a2e00 18%,transparent 79%,#06131c83);pointer-events:none}
-header{display:flex;justify-content:space-between;align-items:flex-start;position:absolute;top:calc(max(20px,env(safe-area-inset-top)) + .65vw);left:var(--pad);right:var(--pad);pointer-events:none}
+header{display:flex;justify-content:space-between;align-items:flex-start;position:absolute;top:var(--top);left:var(--left);right:var(--right);gap:8px;pointer-events:none}
 .title{color:white;text-shadow:0 2px 14px #021b3150,0 1px 3px #14213042}
 h1{margin:5px 0 0;font-weight:550;letter-spacing:-.043em;font-size:clamp(26px,2.45vw,38px);line-height:1.12}
 .kicker{font-size:10.5px;line-height:15px;font-weight:620;letter-spacing:.19em;display:flex;gap:6px;align-items:center}
 .kicker svg{width:13px;height:14px;stroke-width:2}
-.toolbar{display:flex;gap:9px;pointer-events:auto;position:relative}
+.toolbar,.destinations{display:flex;align-items:center;gap:9px;pointer-events:auto;flex:none}
 .glass{background:var(--bg);border:1px solid var(--border);box-shadow:inset 0 1px 0 #ffffff08,0 3px 15px #06142125,0 7px 32px #0a192511;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
 .tool{width:44px;height:44px;border-radius:50%}
 #vbtn{width:auto;padding:0 15px;border-radius:29px;gap:10px}
@@ -40,7 +40,7 @@ h1{margin:5px 0 0;font-weight:550;letter-spacing:-.043em;font-size:clamp(26px,2.
 [aria-expanded=true] .chevron{transform:rotate(180deg)}
 .tool[aria-expanded=true]{background:#314253}
 @media(hover:hover){.tool:hover,.rail button:hover{background:#263646ec}.entry:hover,.x:hover{background:#ffffff21}.period:not([aria-pressed=true]):hover{background:#ffffff15}.foot button:hover,.foot a:hover{color:#fff;text-decoration:underline}}
-.dropdown{border-radius:19px;position:absolute;top:55px;background:#12212ff2;padding:6px;z-index:7;min-width:233px;box-shadow:0 8px 40px #0003}
+.dropdown{border-radius:19px;position:absolute;top:var(--menu);background:#12212ff2;padding:6px;z-index:7;min-width:min(246px,100%);max-width:100%;overflow:auto;overscroll-behavior:contain;scroll-padding:6px;scrollbar-width:thin;max-height:calc(100vh - 110px);max-height:calc(100dvh - var(--top) - var(--menu) - max(14px,env(safe-area-inset-bottom)));box-shadow:0 8px 40px #0003}
 #views{right:103px}#exports{right:50px}
 .entry{width:100%;white-space:nowrap;justify-content:start;align-items:center;border-radius:13px;text-align:left;height:44px;gap:12px;padding:0 13px;font-size:13.5px}
 .entry svg{width:17px;stroke-width:1.6}
@@ -52,12 +52,12 @@ h1{margin:5px 0 0;font-weight:550;letter-spacing:-.043em;font-size:clamp(26px,2.
 .period{width:106px;border-radius:28px;height:43px;position:relative;font-size:15px;letter-spacing:-.015em;font-weight:550}
 .period svg{width:21px;height:21px}
 .period[aria-pressed=true]{color:#182733;background:#fffcf6;box-shadow:0 2px 8px #020d1830}
-.rail{position:absolute;right:var(--pad);bottom:calc(max(24px,env(safe-area-inset-bottom)) + .45vw);display:flex;flex-direction:column;align-items:center;gap:10px}
+.rail{position:absolute;right:var(--right);bottom:calc(max(24px,env(safe-area-inset-bottom)) + .45vw);display:flex;flex-direction:column;align-items:center;gap:10px}
 .rail .glass{border-radius:28px}
 .rail button{height:43px;width:43px;border-radius:50%}
 .line{height:1px;background:#ffffff38;margin:0 10px}
 .rail svg{width:20px;height:20px}
-.foot{position:absolute;left:var(--pad);bottom:calc(max(24px,env(safe-area-inset-bottom)) + .45vw);color:#e7edf2;display:flex;align-items:center;gap:10px;text-shadow:0 1px 3px #0c1b2d99}
+.foot{position:absolute;left:var(--left);bottom:calc(max(24px,env(safe-area-inset-bottom)) + .45vw);color:#e7edf2;display:flex;align-items:center;gap:10px;text-shadow:0 1px 3px #0c1b2d99}
 .foot span{font-size:10.5px;letter-spacing:.005em}
 .foot button{height:32px;width:32px;border-radius:50%}
 .foot svg{width:17px;height:17px}
@@ -66,7 +66,7 @@ h1{margin:5px 0 0;font-weight:550;letter-spacing:-.043em;font-size:clamp(26px,2.
 #load{position:absolute;left:0;top:0;height:2px;width:100%;overflow:hidden;pointer-events:none}
 #load:before{content:"";display:block;height:2px;width:34%;animation:load 1.45s ease-in-out infinite;background:linear-gradient(90deg,transparent,#fff,transparent)}
 @keyframes load{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
-dialog{border-radius:23px;background:#101f2ff7;color:#f5f8fb;padding:25px;width:min(392px,92vw);max-height:90vh;box-shadow:0 12px 70px #0007;border:1px solid #ffffff40;font-size:14px}
+dialog{border-radius:23px;background:#101f2ff7;color:#f5f8fb;padding:25px;width:min(392px,92vw);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 12px 70px #0007;border:1px solid #ffffff40;font-size:14px}
 dialog::backdrop{background:#08142461;backdrop-filter:blur(5px)}
 h2{font-weight:550;margin:4px 0 24px;letter-spacing:-.035em;font-size:22px}
 .x{position:absolute;top:16px;right:16px;width:34px;height:34px;background:#ffffff10;border-radius:50%}
@@ -78,9 +78,8 @@ dialog a{text-decoration:underline;text-underline-offset:2px}
 dialog .sep{margin:21px 0 14px}
 @media(max-width:900px){.foot span{display:none}}
 @media(max-width:650px){
- :root{--pad:16px}.title{pointer-events:none}
- header{top:max(18px,env(safe-area-inset-top))}
- h1{font-size:23px;letter-spacing:-.045em;margin-top:3px}
+ :root{--pad:16px;--top:max(18px,env(safe-area-inset-top));--menu:48px}
+ h1{font-size:clamp(19px,5.65vw,23px);letter-spacing:-.045em;margin-top:3px}
  .kicker{font-size:9px;letter-spacing:.15em}.kicker svg{width:11px}
  .toolbar{gap:6px}
  .toolbar .tool,#vbtn{width:39px;height:39px;padding:0;border-radius:50%}
@@ -91,46 +90,48 @@ dialog .sep{margin:21px 0 14px}
  .period{width:clamp(82px,26vw,105px);height:42px;gap:7px;font-size:14px}.period svg{width:19px}
  .foot{bottom:calc(94px + max(12px,env(safe-area-inset-bottom)))}
  .foot button{width:36px;height:36px}
- #views,#exports{right:0;top:48px}
+ #views,#exports{right:0}
  #msg{width:max-content;max-width:65%;bottom:102px}
  .shade{background:linear-gradient(180deg,#04132299,#0c1a2e00 16%,transparent 80%,#06131c78)}
 }
 @media(max-width:360px){h1{font-size:19px}#expand{display:none}}
 @media(max-height:530px) and (orientation:landscape){
- header{top:14px}h1{font-size:22px;margin-top:1px}.kicker{font-size:9px}.times,.rail,.foot{bottom:14px}
- .rail button,.toolbar .tool{width:36px;height:36px}.times{padding:3px}
+ :root{--top:max(14px,env(safe-area-inset-top));--menu:43px}h1{font-size:min(22px,5.6vw);margin-top:1px}.kicker{font-size:9px}.times,.rail,.foot{bottom:max(14px,env(safe-area-inset-bottom))}
+ .rail button,.toolbar .tool,#vbtn{height:36px}.rail button,.toolbar .tool{width:36px}.times{padding:3px}
  .period{height:35px;width:89px;font-size:13px}
- .dropdown{top:40px;max-height:calc(100vh - 75px);overflow:auto}
- #views{right:86px}#exports{right:44px}
-}
-#crossing{width:auto;border-radius:30px;padding:0 14px;gap:8px}
-#crossing svg{width:19px}
-#crossing svg.direction{width:16px}
-#crossing:not(.return) svg:nth-of-type(2),#crossing.return svg:first-child{display:none}
-.dropdown{max-height:calc(100dvh - 105px);overflow:auto}
-@media(max-width:750px){
- #crossing{position:fixed;top:calc(max(18px,env(safe-area-inset-top)) + 56px);left:var(--pad);height:36px;padding:0 12px;gap:6px;font-size:13px}
- #crossing svg{width:16px}
- #crossing svg.direction{width:14px}
- .toolbar:has(.dropdown:not([hidden])) #crossing{visibility:hidden}
-}
-@media(max-height:500px) and (orientation:landscape){
- #crossing{height:36px;top:60px}
  #views,#exports{right:0}
- .dropdown{max-height:calc(100dvh - 74px)}
 }
-#journey{position:absolute;left:var(--pad);top:calc(max(20px,env(safe-area-inset-top)) + clamp(26px,2.45vw,38px)*1.12 + 34px + .65vw);color:white;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;gap:0}
+/* Keep the city title clear of the route buttons on tablets and phones. */
+.destinations .tool{width:auto;border-radius:30px;padding:0 14px;gap:8px;white-space:nowrap}
+.destinations svg{width:19px}
+.destinations svg.direction{width:16px}
+.destinations button:not(.return) svg:nth-of-type(2),.destinations button.return svg:first-child{display:none}
+@media(max-width:960px){
+ .destinations{position:absolute;left:0;top:calc(100% + 10px);gap:7px}
+ .destinations .tool{height:38px;padding:0 12px;gap:6px;font-size:13px}
+ .destinations svg{width:16px}
+ .destinations svg.direction{width:14px}
+ .toolbar:has(.dropdown:not([hidden])) .destinations{visibility:hidden}
+}
+@media(max-width:360px){
+ .destinations .tool{padding:0 10px;gap:5px}
+ .destinations svg.direction{display:none}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .destinations .tool{height:36px}
+}
+#journey{position:absolute;left:var(--left);top:calc(max(20px,env(safe-area-inset-top)) + clamp(26px,2.45vw,38px)*1.12 + 34px + .65vw);color:white;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;gap:0}
 #journey label{font-size:14px;font-weight:520;letter-spacing:-.01em;line-height:18px;display:flex;align-items:center;gap:6px;text-shadow:0 1px 5px #05121ee6,0 0 10px #05121ed6}
 #journey svg{width:16px;height:18px;filter:drop-shadow(0 1px 2px #061420ab)}
 #journey.reverse svg{transform:rotate(180deg)}
-#travel{margin:0;appearance:none;-webkit-appearance:none;color:white;background:transparent;cursor:pointer;width:192px;height:28px;touch-action:pan-y;border-radius:6px;--traveled:0%}
+#travel{margin:0;appearance:none;-webkit-appearance:none;color:white;background:transparent;cursor:pointer;width:192px;height:28px;touch-action:pan-y;border-radius:6px;--traveled:55.7%}
 #travel::-webkit-slider-runnable-track{border-radius:6px;width:100%;height:3px;box-shadow:0 1px 5px #06131cd1;background:linear-gradient(90deg,white var(--traveled),#ffffff70 var(--traveled))}
 #travel::-webkit-slider-thumb{-webkit-appearance:none;background:white;border:1px solid #10233537;width:12px;height:12px;margin-top:-4.5px;border-radius:50%;box-shadow:0 1px 6px #06131c85}
 #travel::-moz-range-track{background:#ffffff70;height:3px;border-radius:6px;box-shadow:0 1px 5px #06131cd1}
 #travel::-moz-range-progress{background:white;height:3px}
 #travel::-moz-range-thumb{background:white;width:12px;height:12px;border:none;border-radius:50%;box-shadow:0 1px 6px #06131c85}
 .shade{background:linear-gradient(180deg,#06162692,#0c1a2e00 24%,transparent 79%,#06131c83),radial-gradient(ellipse 420px 215px at top left,#05192e6b,transparent)}
-@media(max-width:750px){
+@media(max-width:960px){
  #journey{left:50%;transform:translateX(-50%);align-items:center;top:auto;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 60px)}
  #journey label{font-size:13px;white-space:nowrap}
  #travel{width:min(184px,55vw)}
@@ -138,10 +139,16 @@ dialog .sep{margin:21px 0 14px}
  .shade{background:linear-gradient(180deg,#04132299,#0c1a2e00 23%,transparent 71%,#06131cb8)}
 }
 @media(max-height:530px) and (orientation:landscape){
- #journey{top:auto;bottom:59px;left:50%;transform:translateX(-50%);align-items:center}
+ #journey{top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 45px);left:50%;transform:translateX(-50%);align-items:center}
  #journey label{font-size:13px}
  #travel{height:23px;width:174px}
- #msg{bottom:113px}
+ #msg{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 99px)}
+}
+@media(max-width:420px) and (orientation:landscape){
+ .period{width:clamp(58px,20vw,76px)}
+ .period svg{display:none}
+ #journey label{font-size:12px}
+ #travel{width:51vw}
 }
 header{z-index:5}
 .rail,.times,.foot{z-index:1}
@@ -151,13 +158,13 @@ dialog dl{row-gap:13px}
 </head>
 <body>
 <main>
-<canvas class="full" id="stage" tabindex="0" aria-label="Interactive 3D model of Lower Manhattan and Liberty Island. Scroll down to travel to Liberty Island and up to return. Drag to orbit. Use plus and minus to zoom. Press H for help."></canvas>
+<canvas class="full" id="stage" tabindex="0" aria-label="Interactive 3D model of New York City. From Lower Manhattan, scroll up to Central Park or down to Liberty Island. On touchscreens, swipe down for the park or up for the harbor. Drag to orbit. Use plus and minus to zoom. Press H for help."></canvas>
 <img class="full" id="preview" alt="" draggable="false" src="__POSTER0__"/>
 <div class="full shade"></div>
 <div id="load" aria-hidden="true"></div>
 <div id="journey">
-<label for="travel"><svg viewBox="0 0 20 20"><path d="M10 2v14m-6-6 6 6 6-6"/></svg><span id="travelHint">Scroll down to Liberty Island</span></label>
-<input type="range" id="travel" min="0" max="1000" step="1" value="0" aria-label="Travel from Manhattan to the Statue of Liberty" title="Drag to travel across New York Harbor"/>
+<label for="travel"><svg viewBox="0 0 20 20"><path d="M10 2v14m-6-6 6 6 6-6"/></svg><span id="travelHint">Scroll to explore NYC</span></label>
+<input type="range" id="travel" min="0" max="1000" step="1" value="557" aria-valuetext="Lower Manhattan" aria-label="Travel from Central Park through Lower Manhattan to the Statue of Liberty" title="Drag left toward Central Park or right toward Liberty Island"/>
 </div>
 <header>
 <div class="title">
@@ -165,11 +172,14 @@ dialog dl{row-gap:13px}
 <h1 id="place" aria-live="polite">Lower Manhattan</h1>
 </div>
 <div class="toolbar">
+<div class="destinations" role="group" aria-label="Destinations">
+<button class="tool glass" id="parkJump"><svg viewBox="0 0 24 24"><path d="M12 21V10m0 5-3-3m3 1 3-3M9 18a5 5 0 0 1-3-9 6 6 0 0 1 12 0 5 5 0 0 1-3 9M7 21h10"/></svg><svg viewBox="0 0 24 24"><path d="M2 21h20M4 21V11h5m6 10V6H9v15m6-8h5v8M12 6V2"/></svg><span>Central Park</span><svg viewBox="0 0 24 24" class="direction"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
 <button class="tool glass" id="crossing"><svg viewBox="0 0 24 24"><path d="M7 11h10l-2 4H9l-2-4Zm3 4 1 7h2l1-7M12 2c1 3-4 3-3 6 1 3 7 2 6-2-.4.8-1.2 1-1.2 1 .7-2-.2-4-1.8-5Z"/></svg><svg viewBox="0 0 24 24"><path d="M2 21h20M4 21V11h5m6 10V6H9v15m6-8h5v8M12 6V2"/></svg><span>Liberty Island</span><svg viewBox="0 0 24 24" class="direction"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+</div>
 <button class="tool glass" id="vbtn" aria-label="Camera views" title="Camera views" aria-expanded="false" aria-controls="views"><svg viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4-9-4zm0 5 9 4 9-4M3 17l9 4 9-4"/></svg><span>Views</span><svg class="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
 <button class="tool glass" id="save" aria-label="Download" title="Download" aria-expanded="false" aria-controls="exports"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></button>
 <button class="tool glass" id="expand" aria-label="Enter fullscreen" title="Enter fullscreen"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
-<div class="dropdown glass" id="views" hidden>
+<div class="dropdown glass" id="views" role="group" aria-label="Camera views" hidden>
 <button class="entry" aria-current="true"><svg viewBox="0 0 24 24"><path d="M3 18h18M5 15l5-5 4 4 3-3 3 3M7 5h.01"/><rect x="2" y="4" width="20" height="16" rx="3"/></svg>Harbor view</button>
 <button class="entry"><svg viewBox="0 0 24 24"><path d="M6 21h12M8 21l1-15h6l1 15M12 6V2m-2 4 4 15"/></svg>One World Trade Center</button>
 <button class="entry"><svg viewBox="0 0 24 24"><path d="M2 16h20M6 20V5m12 15V5M2 12l4-5q6 12 12 0l4 5M9 11v5m6-5v5"/></svg>Brooklyn Bridge</button>
@@ -179,8 +189,13 @@ dialog dl{row-gap:13px}
 <button class="entry"><svg viewBox="0 0 24 24"><path d="M7 11h10l-2 4H9l-2-4Zm3 4 1 7h2l1-7M12 2c1 3-4 3-3 6 1 3 7 2 6-2-.4.8-1.2 1-1.2 1 .7-2-.2-4-1.8-5Z"/></svg>Liberty Island</button>
 <button class="entry"><svg viewBox="0 0 24 24"><path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M8 8l.5 4 3.5-5 3.5 5 .5-4M9 12v3a3 3 0 0 0 6 0v-3z"/></svg>Statue of Liberty</button>
 <button class="entry"><svg viewBox="0 0 24 24"><path d="M2 21h20M4 21V11h5m6 10V6H9v15m6-8h5v8M12 6V2"/></svg>Harbor skyline</button>
+<div class="sep"></div>
+<button class="entry" title="Look south over the reservoir"><svg viewBox="0 0 24 24"><path d="M12 21V10m0 5-3-3m3 1 3-3M9 18a5 5 0 0 1-3-9 6 6 0 0 1 12 0 5 5 0 0 1-3 9M7 21h10"/></svg>Central Park</button>
+<button class="entry"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M6 7c4-2 5 4 8 2l4-3M6 16l4-3 4 2 4-2M10 18h4"/></svg>Park overview</button>
+<button class="entry"><svg viewBox="0 0 24 24"><path d="M3 20h18M12 20v-6M4 10h16c-1 6-15 6-16 0ZM12 10V5M5 6c1-5 7-4 7 2 0-6 6-7 7-2"/></svg>Bethesda Terrace</button>
+<button class="entry"><svg viewBox="0 0 24 24"><path d="M2 21h20M4 21v-9h5m0 9V8h6v13m0-7h5v7M10.5 8V5h3v3M12 5V2M7 12V9M18 14v-4"/></svg>Midtown</button>
 </div>
-<div class="dropdown glass" id="exports" hidden>
+<div class="dropdown glass" id="exports" role="group" aria-label="Download options" hidden>
 <a class="entry" id="offline" href="Lower-Manhattan.html" download="Lower-Manhattan.html"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6 6.5h.1m2.9 0h.1"/></svg>Offline viewer<small>HTML</small></a>
 <a class="entry" id="model" href="Lower-Manhattan.glb" download="Lower-Manhattan.glb"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>3D model<small>GLB</small></a>
 <button class="entry" id="capture"><svg viewBox="0 0 24 24"><path d="M2 8h5l2-3h6l2 3h5v12H2z"/><circle cx="12" cy="14" r="3.5"/></svg>Current view<small>PNG</small></button>
@@ -201,16 +216,18 @@ dialog dl{row-gap:13px}
 <dialog id="guide" aria-label="Explore the model">
 <button class="x" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
 <h2>Explore the model</h2>
-<dl><dt>Cross the harbor</dt><dd>Scroll, swipe vertically or use Page Down and Page Up</dd>
-<dt>Orbit</dt><dd>Drag or use the arrow keys</dd>
+<dl><dt>To Central Park</dt><dd>Scroll up, swipe down or press Page Up</dd>
+<dt>To Liberty Island</dt><dd>Scroll down, swipe up or press Page Down</dd>
+<dt>Orbit</dt><dd>Drag, swipe sideways or use the arrow keys</dd>
 <dt>Pan</dt><dd>Shift + drag or use two fingers</dd>
 <dt>Zoom</dt><dd>Pinch, use + / − or hold Shift while scrolling</dd>
 <dt>Lighting</dt><dd>1 Day &nbsp; 2 Noon &nbsp; 3 Night</dd>
 <dt>Reset view</dt><dd>R</dd></dl>
 <div class="sep"></div>
-<p>Scroll down from Manhattan to fly across the harbor. Keep scrolling for a close-up of the statue. Scroll up to return. The monument stands at 40.68925° N, 74.04453° W and faces southeast. The island shoreline and paths follow mapped features. Building details, landscaping and lighting are approximations.</p>
+<p>Drag the slider to travel between Central Park and the Statue of Liberty. Open Views to look south over the reservoir, explore Bethesda Terrace or see the Midtown skyline.</p>
+<p>Shorelines and paths follow mapped features. Building details, landscaping and lighting are approximate. The Statue of Liberty stands at 40.68925° N, 74.04453° W and faces southeast.</p>
 <p class="copy"><a href="https://sketchfab.com/3d-models/statue-of-liberty-84094e8d5e724b5c882cf576ca12e44e" target="_blank" rel="noopener">Statue Of Liberty</a> by Gravity Jack, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Scaled, positioned and recolored for this scene, with texture colors baked into the mesh.</p>
-<p class="copy">Building footprints from <a href="https://data.cityofnewyork.us/d/5zhs-2jue" target="_blank" rel="noopener">NYC Open Data, OTI</a>. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> under ODbL via <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> and <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. Rendered with Three.js.</p>
+<p class="copy">Building footprints from <a href="https://data.cityofnewyork.us/d/5zhs-2jue" target="_blank" rel="noopener">NYC Open Data, OTI</a>. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> under ODbL via <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> and <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. Park elevations from <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen terrain tiles, including USGS data</a>. Rendered with Three.js.</p>
 </dialog>
 </main>
 <script>const POSTERS=[document.getElementById("preview").src,"__POSTER1__","__POSTER2__"],ISLAND=__LIBERTY_POSTERS__,HARBOR=__JOURNEY__</script>

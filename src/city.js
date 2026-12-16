@@ -1,3 +1,7 @@
+import {infill} from './infill.js'
+import {centralPark} from './central.js'
+import {midtown,replaceTower} from './midtown.js'
+import {uptown} from './uptown.js'
 import {parkEdges} from './parkedges.js'
 import {liberty,onLiberty} from './liberty.js'
 import {unzlibSync,strFromU8} from 'fflate'
@@ -8,6 +12,14 @@ import {boats} from './boats.js'
 import {deco} from './deco.js'
 import {battery} from './battery.js'
 import data from './district.js'
+function northOf59th(x,z){return z<.55*x-8599&&x> -550&&x<7250&&z> -12500}
+function uptownScene(g,reduced=false){
+ g.transform();resetSeed(753)
+ midtown(g,reduced);g.transform()
+ uptown(g,reduced);g.transform()
+ if(!reduced){infill(g);g.transform()}
+ centralPark(g,reduced)
+}
 function isBattery(x,z){return x>-455&&z<560&&((x<-32&&z>-65)||(x<11&&z>132)||(x<260&&z>264))}
 const stone=[0xe0d4be,0xe2d8c4,0xc2baa9,0xc8b499,0xc6b393,0xc7c4bd,0xa59b8e,0xc5b091,0xe9e4db,0xddd4bd,0xbda588];
 const masonry=[0x905c4e,0x8e5649,0x754337,0x623b34,0x984b36,0xa86b4c,0xb8a18b,0xa2846b,0xbe9475,...stone.slice(0,3)];
@@ -119,7 +131,10 @@ function buildings(g,b,parts,colors,far){
  group("New York skyline");
  for(const [i,h,p,steps] of far){
   let [x,z,A]=centroid(p),[a,s]=materials(-1,h);
-  if(onLiberty(p[0])){pick(roofColors);continue}
+  if(onLiberty(p[0])||northOf59th(x,z)||replaceTower(i,x,z)){
+   for(let k=0;k<(steps?.length||1);k++)pick(roofColors)
+   continue
+  }
   if(i===6){a=0xe0ccb0;s=3}
   if(i===15){a=0xd7cebb;s=1}
   if(steps){
@@ -228,7 +243,7 @@ export function build(callback){
  g.group('Historic towers');deco(g,b);
  g.group('East River bridges');bridges(g);
  g.group('The Battery');battery(g);
- vessels(g);parkEdges(g,m);liberty(g);g.flush();
+ vessels(g);parkEdges(g,m);liberty(g);uptownScene(g);g.flush();
  return g;
 }
 // Reduced detail while a camera gesture is in progress on a software GPU.
@@ -250,8 +265,8 @@ export function motionLayer(callback){
    }
   }else g.poly(p,3,h+3,col,st);
  }
- for(let [i,h,p] of far)if(h>110)g.poly(p,3,h+3,0xb3ab99,1);
+ for(let [i,h,p] of far)if(h>110&&!northOf59th(...p[0])&&!replaceTower(i,...p[0]))g.poly(p,3,h+3,0xb3ab99,1);
  for(let [a,b] of [[[864,37,-842],[2110,37,455]],[[1545,44,-1375],[2386,44,618]]])g.beam(a,b,10,0x786b56,5);
  for(let [x,z] of [[1322,-363],[1658,-12],[1900,-537],[2074,-122]])g.box(x,47,z,25,94,15,0x908779);
- tradeCenter(g,b);liberty(g,true);g.flush();
+ tradeCenter(g,b);liberty(g,true);uptownScene(g,true);g.flush();
 }

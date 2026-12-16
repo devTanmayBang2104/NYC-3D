@@ -38,7 +38,7 @@ export function geometry(callback){
   if(!ps){ps=new Float32Array(196608*3);ns=new Int8Array(196608*3);cs=new Uint8Array(196608*4);uv=new Float32Array(196608*2);ix=new Uint32Array(196608*4);}
   n=ic=0;
  }
- function ensure(count){if(n+count>=196608||ic+count*3>=ix.length)flush()}
+ function ensure(count,indices=count*3){if(n+count>=196608||ic+indices>=ix.length)flush()}
  function vertex(x,y,z,nx,ny,nz,u,v,color,style){
   let a=n*3,b=n*4;
   ps[a]=cx+c0*x+s0*z;ps[a+1]=y;ps[a+2]=cz-s0*x+c0*z;
@@ -71,7 +71,7 @@ export function geometry(callback){
   for(let p of rings){
    if(count)holes.push(count);for(let j=0;j<p.length;j++){coords.push(...p[j]);count++}
   }
-  if(count<3)return;const idx=earcut(coords,holes,2);ensure(count+3);let k=n;
+  if(count<3)return;const idx=earcut(coords,holes,2);ensure(count,idx.length);let k=n;
   for(let i=0;i<coords.length;i+=2)vertex(coords[i],t,coords[i+1],0,1,0,coords[i],coords[i+1],color,style)
   for(let i=0;i<idx.length;i+=3){ix[ic++]=k+idx[i];ix[ic++]=k+idx[i+2];ix[ic++]=k+idx[i+1]}
  }
@@ -108,9 +108,9 @@ export function geometry(callback){
   }
  }
  function ball(x,y,z,rx,ry,rz,color,style=0){
-  ensure(12);let k=n;if(style===8||style===9)lamp(x,y,z,style,rx*2);
+  ensure(12,60);let k=n;if(style===8||style===9)lamp(x,y,z,style,rx*2);
   for(let i=0;i<36;i+=3){
-   let a=ico[i],b=ico[i+1],c=ico[i+2],s=style===12?.9+rand()*.22:1;
+   let a=ico[i],b=ico[i+1],c=ico[i+2],s=style===25?.83+rand()*.34:style===12?.9+rand()*.22:1;
    vertex(x+rx*a*s,y+ry*b*s,z+rz*c*s,a,b,c,i,b,color,style)
   }
   for(let i=0;i<60;i++)ix[ic++]=k+faces[i]

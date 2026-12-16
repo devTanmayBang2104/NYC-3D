@@ -9,10 +9,10 @@ import {fileURLToPath} from 'node:url';
 const destination=process.argv[2]||fileURLToPath(new URL('../output/Lower-Manhattan.glb',import.meta.url));
 const parts=[];
 const {lights}=build(o=>parts.push(o));
-const credit='NYC Office of Technology and Innovation (NYC OTI), NYC Open Data, Building Footprints. © OpenStreetMap contributors via OpenFreeMap, ODbL 1.0. https://www.openstreetmap.org/copyright. '+libertyCredit;
+const credit='NYC Office of Technology and Innovation (NYC OTI), NYC Open Data, Building Footprints. © OpenStreetMap contributors via OpenFreeMap, ODbL 1.0. https://www.openstreetmap.org/copyright. '+libertyCredit+' Elevation adapted from Mapzen terrain tiles (USGS).';
 const j={
-  asset:{version:'2.0',generator:'Lower Manhattan • Harbor model',copyright:credit},
-  scene:0,scenes:[{name:'Lower Manhattan and Liberty Island',nodes:[],extras:{
+  asset:{version:'2.0',generator:'NYC 3D • Manhattan and New York Harbor',copyright:credit},
+  scene:0,scenes:[{name:'Manhattan, Central Park and Liberty Island',nodes:[],extras:{
     source:credit,latitude:40.704,longitude:-74.014,axes:'+X east, +Y up, −Z north',units:'metres'
   }}],
   nodes:[],meshes:[],accessors:[],bufferViews:[],buffers:[],materials:[],textures:[],images:[],cameras:[],
@@ -50,7 +50,7 @@ look('05   Financial District',[298,2170,-527],[298,0,-529],52);
 
 views.slice(5).forEach(({x,y,z,radius,bearing,pitch,lens},i)=>{
   const q=radius*Math.cos(pitch);
-  camera(['06   Liberty Island','07   Statue of Liberty','08   Harbor skyline'][i],
+  camera(['06   Liberty Island','07   Statue of Liberty','08   Harbor skyline','09   Central Park','10   Central Park overhead','11   Bethesda Terrace','12   Midtown'][i],
    [x-q*Math.sin(bearing),y+radius*Math.sin(pitch),z+q*Math.cos(bearing)],bearing,pitch,Math.atan(.483*lens)*360/Math.PI);
 });
 // Small lossless tiled maps, encoded here to keep the GLB self-contained.
@@ -103,7 +103,8 @@ const styles=[
   ['Rooftops',.84,0,28,28],['Autumn foliage',.95,0],['Esplanades',.9,0,48,48],
   ['Park lawns',.96,0,65,65],['Asphalt',.93,0,24,24],['Wake',.63,.08],['Tidal water',.31,.18,270,270],
   ['Streetlights',.9,0],['Signal lights',.9,0],['Trim',.83,0],
-  ['Pedestal granite',.86,.02],['Patinated copper',.67,.13],['Gold leaf',.28,.66]
+  ['Pedestal granite',.86,.02],['Patinated copper',.67,.13],['Gold leaf',.28,.66],
+  ['Park lakes and reservoir',.31,.12],['Summer foliage',.92,0],['Central Park meadows',.94,0]
 ];
 let halo;
 function tiled(st){

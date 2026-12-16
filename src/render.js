@@ -54,7 +54,7 @@ export function create(canvas){
  let uniforms={};
  const u=(key,value)=>{uniforms[key]={value};return value};
  const set=(key,v)=>uniforms[key].value=v;
- u('texel',1/mapRes);u('localScale',1);u('shadowAmount',1);u('coastMix',0);
+ u('texel',1/mapRes);u('localScale',1);u('shadowAmount',1);u('coastMix',0);u('parkLight',0);u('mirrorHeight',-100);
  u('night',0);u('noon',0);u('stamp',0);
  u('tNoise',noise());u('facades',facadeTexture());
  u('sunMap',null);u('fromTop',null);u('topMatrix',new T.Matrix4());u('lightMatrix',new T.Matrix4());
@@ -74,7 +74,10 @@ export function create(canvas){
   let mesh=new T.Mesh(geo,mat);
   mesh.name=o.name;mesh.matrixAutoUpdate=false;mesh.frustumCulled=true;container.add(mesh);
  }
- let gs=build(o=>addGeometry(solid,city,o));
+ const lakes=new T.Group();
+ const lakeMaterial=material(shader.seaVert,shader.lakeFrag);
+ scene.add(lakes);
+ let gs=build(o=>o.name==='Central Park waters'?addGeometry(lakes,lakeMaterial,o):addGeometry(solid,city,o));
  let lightScene,moveMat,prevSmall=false,fullW,fullH;
  function moving(){
    if(!lightScene){
@@ -147,7 +150,7 @@ export function create(canvas){
  function focusShadows(island){
   if(island===focus)return;
   focus=island;sunNoon=null;
-  const r=focus?255:1550, x=focus?-2639:390, z=focus?1570:-490;
+  const [r,x,z]=focus===2?[2150,4089,-8720]:focus===3?[2080,2290,-4580]:focus===4?[875,3775,-8020]:focus?[255,-2639,1570]:[1550,390,-490];
   set('localScale',r/1550);
   let ctop=new T.OrthographicCamera(-r,r,r,-r,0,1000);
   ctop.position.set(x,800,z);ctop.up.set(0,0,-1);ctop.lookAt(x,0,z);
@@ -156,9 +159,10 @@ export function create(canvas){
  function illuminate(midday){
   sunNoon=midday;
   sun.set(...(midday?[-.14,1,.33]:[-.95,.53,-.15])).normalize();
-  const r=focus?272:1270;
+  if(focus>=2)sun.set(...(midday?[-.21,1,-.31]:[-.93,.82,-.14])).normalize();
+  const r=focus===4?840:focus>=2?2250:focus?272:1270;
   let cam=new T.OrthographicCamera(-r,r,r,-r,10,5800);
-  const target=focus?new T.Vector3(-2639,24,1570):new T.Vector3(375,82,-437);
+  const target=new T.Vector3(...(focus===2?[4089,50,-8720]:focus===3?[2290,75,-4580]:focus===4?[3775,39,-8020]:focus?[-2639,24,1570]:[375,82,-437]));
   cam.position.copy(target).addScaledVector(sun,2900);cam.lookAt(target);
   caster(cam,shadow,'sunMap','lightMatrix');
  }
@@ -194,19 +198,24 @@ export function create(canvas){
   // Fade between the two shadow extents where the camera is over water.
   const distance=Math.hypot(x+2639,z-1570);
   const smooth=t=>{const f=Math.min(1,Math.max(0,t));return f*f*(3-2*f)};
-  set('shadowAmount',smooth(Math.abs(distance-920)/280));
+  const north=smooth((-z-3920)/2850);
+  set('parkLight',north);
+  set('shadowAmount',smooth(Math.min(Math.abs(distance-920),Math.abs(z+2700),Math.abs(z+6450))/280));
   set('coastMix',smooth((1350-distance)/810));
-  focusShadows(distance<920);
+  focusShadows(z< -6450?(radius<610&&z> -8610&&z< -7400?4:2):z< -2700?3:distance<920?1:0);
   if(sunNoon!==(mid>.51))illuminate(mid>.51);
   if(!quick||crossing){
    reflectCam.projectionMatrix.copy(camera.projectionMatrix);
-   reflectCam.position.copy(camera.position);reflectCam.position.y*=-1;
-   reflectCam.lookAt(x,-y,z);reflectCam.updateMatrixWorld();
+   const plane=north*(8+6*smooth((-z-8420)/420));
+   reflectCam.position.copy(camera.position);reflectCam.position.y=2*plane-camera.position.y;
+   reflectCam.lookAt(x,2*plane-y,z);reflectCam.updateMatrixWorld();
    uniforms.reflectVP.value.multiplyMatrices(reflectCam.projectionMatrix,reflectCam.matrixWorldInverse);
-   sky.visible=sea.visible=false;luminous.visible=night>.01;
+   lakes.visible=sky.visible=sea.visible=false;luminous.visible=night>.01;
    renderer.setClearColor(new T.Color(.57-.48*night,.685-.53*night,.75-.51*night).convertSRGBToLinear());
+   set('mirrorHeight',north>0?plane-.08:-100);
    renderer.setRenderTarget(mirror);renderer.render(scene,reflectCam);renderer.setRenderTarget(null);
-   sky.visible=sea.visible=true;
+   set('mirrorHeight',-100);
+   lakes.visible=sky.visible=sea.visible=true;
   }
   luminous.visible=night>.01;
   renderer.render(scene,camera);

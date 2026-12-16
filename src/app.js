@@ -1,12 +1,12 @@
-import {harborPath,endOfTrip} from './harbor.js';
+import {harborPath,startOfTrip,endOfTrip} from './harbor.js';
 import {create} from './render.js';
 import {pose} from './poses.js';
 const $=id=>document.getElementById(id), all=s=>Array.from(document.querySelectorAll(s));
 const canvas=$('stage'),preview=$('preview'),periods=all('.period'),views=all('#views button'),guide=$('guide');
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const routes=['','one-world-trade-center','brooklyn-bridge','the-battery','overhead','liberty-island','statue-of-liberty','harbor-skyline'];
+const routes=['','one-world-trade-center','brooklyn-bridge','the-battery','overhead','liberty-island','statue-of-liberty','harbor-skyline','central-park','park-overhead','bethesda-terrace','midtown'];
 const route=()=>Math.max(0,routes.indexOf(location.hash.slice(1).toLowerCase()));
-let island=route()>=5;
+let island=route()>=5&&route()<=7,park=route()>=8;
 let a=null, t=0,selected=route(), state=pose(selected),busy=0,still=0,drawTask=0,resizeTask=0,last=0,notice=0,failure=false;
 let dragging=false;
 let levels=[1,0,0],width=innerWidth,height=innerHeight;
@@ -48,16 +48,20 @@ document.onfullscreenchange=()=>{
 // an accumulated destination so high-frequency wheel input is never lost.
 const journey=$('journey');
 const track=$('travel');
-const mark=i=>i===6?endOfTrip:i===7?.835:i===5?1:0;
+const mark=i=>i===11?-.8:i===9?-1.29:i>=8?startOfTrip:i===6?endOfTrip:i===7?.835:i===5?1:0;
 let curve=harborPath(),progress=mark(selected),destination=progress,travelFrame=0,travelTime=0;
 let offset=null,manual=false,direction=1,gesture='',lastTravel=null;
 const coarse=window.matchMedia('(pointer:coarse)').matches;
 function placeLabel(label){
  if($('place').textContent!==label)$('place').textContent=label;
- const title=label+' • New York Harbor in 3D';
+ const title=label+' • New York City in 3D';
  if(document.title!==title)document.title=title;
 }
 function crossingButton(){
+ const north=$('parkJump');
+ north.classList.toggle('return',park);
+ north.querySelector('span').textContent=park?'Manhattan':'Central Park';
+ north.title=park?'Fly to Lower Manhattan':'Fly to Central Park';
  const jump=$('crossing');
  jump.classList.toggle('return',island);
  jump.querySelector('span').textContent=island?'Manhattan':'Liberty Island';
@@ -66,17 +70,19 @@ function crossingButton(){
 function travelUI(onPath=false){
  const s=progress;
  if(onPath){
-  const next=s>=.67;
-  if(next!==island){island=next;crossingButton()}
-  placeLabel(s>=1.11?'Statue of Liberty':s>=.78?'Liberty Island':s>.26?'New York Harbor':'Lower Manhattan');
+  const next=s>=.67,north=s<=-.41;
+  if(next!==island||park!==north){island=next;park=north;crossingButton()}
+  placeLabel(s<=-1.03?'Central Park':s<=-.49?'Midtown':s<-.19?'Manhattan':
+   s>=1.11?'Statue of Liberty':s>=.78?'Liberty Island':s>.26?'New York Harbor':'Lower Manhattan');
  }
- const reverse=s>=1.19||(s>.03&&direction<0);
+ const center=Math.abs(s)<.03;
+ const reverse=s>=1.19||(!center&&direction<0&&s>startOfTrip+.04);
  const op=coarse?(reverse?'Swipe down':'Swipe up'):(reverse?'Scroll up':'Scroll down');
- const to=reverse?'Manhattan':s>=.94?'the statue':'Liberty Island';
- const caption=op+' to '+to;
+ const to=s<0?(reverse?'Central Park':'Manhattan'):reverse?'Manhattan':s>=.94?'the statue':'Liberty Island';
+ const caption=center?(coarse?'Swipe to explore NYC':'Scroll to explore NYC'):op+' to '+to;
  if($('travelHint').textContent!==caption)$('travelHint').textContent=caption;
  journey.classList.toggle('reverse',reverse);
- const pos=Math.round(clamp(s/endOfTrip,0,1)*1000);
+ const pos=Math.round(clamp((s-startOfTrip)/(endOfTrip-startOfTrip),0,1)*1000);
  track.value=String(pos);
  track.style.setProperty('--traveled',pos/10+'%');
  track.setAttribute('aria-valuetext',$('place').textContent);
@@ -88,7 +94,7 @@ function pauseTravel(){
 function resetTrip(i){
  pauseTravel();
  progress=destination=mark(i);
- manual=i>0&&i<5||i===7;offset=null;direction=i===6?-1:1;
+ manual=i>0&&i<5||i===7||i===10;offset=null;direction=i===6?-1:1;
  lastTravel=null;
  travelUI();
 }
@@ -116,9 +122,9 @@ function writeRoute(i){
  if(location.hash!==tag)try{history.replaceState(null,'',location.pathname+location.search+tag)}catch{}
 }
 function arrive(){
- const i=progress>1.12?6:progress>.67?5:0;
+ const i=progress===-1.29?9:progress<=-1.03?8:progress<=-.49?11:progress>1.12?6:progress>.67?5:0;
  writeRoute(progress>.31&&progress<.87?-1:i);
- if(!offset&&(progress===0||progress===1||progress===endOfTrip)){
+ if(!offset&&progress===mark(i)){
   setCurrent(i);
   state=pose(i);
  }
@@ -148,7 +154,7 @@ function tickTrip(now){
 }
 function travelTo(value){
  if(!a&&!failure)return;
- const goal=clamp(value,failure?0:-.56,endOfTrip);
+ const goal=clamp(value,startOfTrip,endOfTrip);
  if(goal===destination)return;
  direction=goal>destination?1:-1;
  const interrupted=busy!==0;
@@ -158,7 +164,7 @@ function travelTo(value){
   const origin=curve(progress),delta={};
   for(const k of Object.keys(origin))delta[k]=state[k]-origin[k];
   delta.bearing=Math.atan2(Math.sin(delta.bearing),Math.cos(delta.bearing));
-  offset={at:progress,delta,ratio:state.radius/origin.radius,range:progress>.77?.22:.32};
+  offset={at:progress,delta,ratio:state.radius/origin.radius,range:progress>.77?.22:progress< -1.4?.124:.32};
   manual=false;
  }
  setCurrent(-1);
@@ -166,20 +172,26 @@ function travelTo(value){
  if(!travelFrame)travelFrame=requestAnimationFrame(tickTrip);
 }
 function travelBy(amount){
- // Let a single wheel flick settle on either shore. More deliberate
- // scrolling can then approach the statue or enter the streets.
- const now=performance.now(),shore=amount>0?1:0;
- const remaining=shore-destination;
- if(amount*remaining>0&&Math.abs(amount)+1e-9>=Math.abs(remaining)){
-  lastTravel=now;travelTo(shore);return;
- }
- if(destination===shore&&lastTravel!==null&&now-lastTravel<230){
-  lastTravel=now;return;
+ // Settle at Lower Manhattan or Liberty Island, even with trackpad inertia.
+ // A fresh gesture can continue in either direction.
+ const now=performance.now(),sign=Math.sign(amount);
+ if(lastTravel&&lastTravel.at===destination&&lastTravel.sign===sign&&now-lastTravel.time<230){
+  lastTravel.time=now;return;
  }
  lastTravel=null;
+ for(const stop of amount>0?[0,1]:[0]){
+  const remaining=stop-destination;
+  if(amount*remaining>0&&Math.abs(amount)+1e-9>=Math.abs(remaining)){
+   lastTravel={at:stop,sign,time:now};travelTo(stop);return;
+  }
+ }
  travelTo(destination+amount);
 }
-track.addEventListener('input',()=>travelTo(+track.value*endOfTrip/1000));
+track.addEventListener('input',()=>{
+ const s=startOfTrip+Number(track.value)*(endOfTrip-startOfTrip)/1000;
+ const snap=[0,1,-.8,-1.29,endOfTrip,startOfTrip].find(v=>Math.abs(s-v)<.002);
+ travelTo(snap??s);
+});
 document.addEventListener('wheel',e=>{
  if(guide.open||e.target.closest?.('.dropdown,dialog')||(!a&&!failure))return;
  if(!e.deltaY)return;
@@ -194,8 +206,8 @@ function setCurrent(i){
  selected=i;
  views.forEach((b,j)=>b.setAttribute('aria-current',String(i===j)));
  if(i<0)return;
- island=i>=5;
- const label=i===6?'Statue of Liberty':i===7?'Harbor skyline':island?'Liberty Island':'Lower Manhattan';
+ island=i>=5&&i<=7;park=i>=8;
+ const label=i===11?'Midtown':i===10?'Bethesda Terrace':park?'Central Park':i===6?'Statue of Liberty':i===7?'Harbor skyline':island?'Liberty Island':'Lower Manhattan';
  placeLabel(label);
  crossingButton();
 }
@@ -207,11 +219,16 @@ function openHarbor(){
 }
 setCurrent(selected);resetTrip(selected);
 if(location.hash==='#harbor')openHarbor();
-else if(island)poster();
+else if(island||park)poster();
 function poster(){
  const series=(selected===6?1:selected===7?2:0)+(width/height<.78?3:0);
  let src=(island?ISLAND[series]:POSTERS)[t];
- if(selected<0){
+ if(selected>=8||selected<0&&progress<0){
+  const keys=HARBOR.north;
+  const nearest=keys.reduce((i,x,j)=>Math.abs(progress-x)<Math.abs(progress-keys[i])?j:i,0);
+  const k=selected===10?keys.length:nearest;
+  if(progress<keys[keys.length-1]/2)src=HARBOR.parkFrames[width/height<.78?1:0][t][k];
+ }else if(selected<0){
   const keys=[0,...HARBOR.marks],k=keys.reduce((i,x,j)=>Math.abs(progress-x)<Math.abs(progress-keys[i])?j:i,0);
   src=k===0?POSTERS[t]:HARBOR.frames[width/height<.78?1:0][t][k-1];
  }
@@ -294,7 +311,11 @@ function go(i){
  animate({...state},target,levels.slice(),light(),Math.hypot(state.x-target.x,state.z-target.z)>2400?1600:825);
 }
 views.forEach((b,i)=>b.onclick=()=>{go(i);$('vbtn').focus({preventScroll:true})});
-$('home').onclick=()=>go(island?5:0);
+$('home').onclick=()=>go(island?5:park?8:0);
+$('parkJump').onclick=()=>{
+ if(!a||failure||reduced||a.software)go(park?0:8);
+ else travelTo(park?0:startOfTrip);
+};
 $('crossing').onclick=()=>{
  if(!a||failure||reduced||a.software)go(island?0:5);
  else travelTo(island?0:1);
@@ -310,15 +331,15 @@ function zoomAround(radius,x,y){
  if(down>.08&&Number.isFinite(u)){
   const r=(state.radius-radius)/down;
   const right=r*u*Math.sin(p),forward=r*v;
-  state.x=clamp(state.x+c*right+s*forward,-3350,2350);
-  state.z=clamp(state.z+s*right-c*forward,-2200,2470);
+  state.x=clamp(state.x+c*right+s*forward,-3350,7300);
+  state.z=clamp(state.z+s*right-c*forward,-12300,2470);
  }
  state.radius=radius;
 }
 function zoom(factor,moving=false,anchor){
  if(!a||failure)return;
  noteManual();const start={...state};stop();setCurrent(-1);
- const radius=clamp(state.radius*factor,island?18:130,4700);
+ const radius=clamp(state.radius*factor,island||park?18:130,5500);
  if(moving){zoomAround(radius,anchor.clientX,anchor.clientY);update();return}
  if(!a.software&&!reduced){animate(start,{...start,radius},levels.slice(),light(),255)}
  else{state.radius=radius;render()}
@@ -330,8 +351,8 @@ function orbit(dx,dy){
 }
 function pan(dx,dy){
  let c=Math.cos(state.bearing),s=Math.sin(state.bearing),r=state.radius*state.lens/height;
- state.x=clamp(state.x-r*(dx*c+dy*s),-3350,2350);
- state.z=clamp(state.z-r*(dx*s-dy*c),-2200,2470)
+ state.x=clamp(state.x-r*(dx*c+dy*s),-3350,7300);
+ state.z=clamp(state.z-r*(dx*s-dy*c),-12300,2470)
 }
 const touch=new Map();
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
@@ -361,7 +382,7 @@ canvas.addEventListener('pointermove',e=>{
  if(touch.size===2){
   let other=[...touch.values()].find(o=>o!==last);
   let z=Math.hypot(last.x-other.x,last.y-other.y)/Math.max(12,Math.hypot(e.clientX-other.x,e.clientY-other.y));
-  zoomAround(clamp(state.radius*z,island?18:130,4700),(other.x+last.x)/2,(other.y+last.y)/2);pan(dx/2,dy/2)
+  zoomAround(clamp(state.radius*z,island||park?18:130,5500),(other.x+last.x)/2,(other.y+last.y)/2);pan(dx/2,dy/2)
  }else if(e.shiftKey||e.buttons===2||e.buttons===4)pan(dx,dy);
  else orbit(dx,dy);
  touch.set(e.pointerId,{x:e.clientX,y:e.clientY});update();
@@ -388,7 +409,7 @@ document.addEventListener('keydown',e=>{
   const n=(periods.indexOf(e.target)+(k==='ArrowLeft'?2:1))%3;periods[n].focus();setLight(n);e.preventDefault();return
  }
  if(failure||!a)return;
- if(k==='Home'||k==='r'||k==='R'){go(island?5:0);return}
+ if(k==='Home'||k==='r'||k==='R'){go(island?5:park?8:0);return}
  if(k==='+'||k==='=')zoom(.82);else if(k==='-')zoom(1.22);
  else if(k.startsWith('Arrow')){
   let dx=k==='ArrowRight'?-32:k==='ArrowLeft'?32:0,dy=k==='ArrowDown'?32:k==='ArrowUp'?-32:0;
@@ -419,7 +440,7 @@ $('capture').onclick=async()=>{
  }else if(a){pauseTravel();stop();render()}
  src.toBlob(blob=>{
   if(!blob)return msg('Image could not be saved.');
-  let link=document.createElement('a');link.download=(island?'Liberty-Island-':'Lower-Manhattan-')+['Day','Noon','Night'][t]+'.png';link.href=URL.createObjectURL(blob);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+  let link=document.createElement('a');link.download=(island?'Liberty-Island-':park?'Central-Park-':'Lower-Manhattan-')+['Day','Noon','Night'][t]+'.png';link.href=URL.createObjectURL(blob);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
  },'image/png')
 };
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();fallback()});

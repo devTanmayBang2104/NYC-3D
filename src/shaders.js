@@ -1,5 +1,5 @@
 const common=`
-uniform float night,noon,stamp;
+uniform float night,noon,stamp,parkLight,mirrorHeight;
 uniform vec3 sun;
 uniform sampler2D tNoise;
 float sat(float f){return clamp(f,0.,1.);}
@@ -11,7 +11,7 @@ float hash12(vec2 p){
 vec3 fogColor(){
  return mix(mix(vec3(.73,.808,.847),vec3(.696,.844,.936),noon),vec3(.111,.174,.297),night);
 }
-float haze(float d){return 1.-exp(-max(0.,d-490.)*mix(.000103,.000083,noon)*(1.+smoothstep(5400.,12300.,d)));}
+float haze(float d){return 1.-exp(-max(0.,d-490.)*mix(.000103,.000083,noon)*(1.-.28*parkLight)*(1.+smoothstep(5400.,12300.,d)));}
 vec3 finishColor(vec3 c,float dist){
  float f=haze(dist);
  c=mix(c,fogColor(),f);c=mix(c,fogColor(),smoothstep(8250.,12300.,dist));
@@ -72,6 +72,7 @@ varying vec3 P,N;
 varying vec4 C;
 varying vec2 UV;
 void main(){
+ if(P.y<mirrorHeight)discard;
  vec3 eye=cameraPosition-P;
  float dist=length(eye);
  vec3 V=eye/dist;
@@ -90,6 +91,7 @@ void main(){
  vec3 direct=mix(vec3(1.065,.795,.449),vec3(.683,.631,.551),noon);
  float sunlit=sh*light;
  vec3 irr=amb*aoFactor+direct*sunlit*mix(.8,1.,aoFactor);
+ if(style<=6)irr+=vec3(.128,.14,.127)*parkLight;
  vec3 moon=mix(vec3(.126,.176,.267),vec3(.23,.358,.548),.19+.56*max(0.,dot(n,normalize(vec3(.38,.8,-.46))))+.25*sky);
  if(style>=1&&style<=6){
   bool glass=style==2||style==5;bool tower=style==5;
@@ -183,6 +185,21 @@ void main(){
   em=base*vec3(1.16,.965,.92)*(.25+.67*flood+.39*side)*aoFactor;
  }
  if(style==23){irr+=vec3(.59,.42,.29);em=vec3(1.28,.783,.219)*(.82+.43*n.y);}
+ if(style==25){
+  float fleck=noise2(P.xz*.71+P.y*.37)*.35+noise2(P.xy*.43+P.z*.41)*.36+noise2(P.xz*2.1)*.29;
+  base*=.465+1.08*fleck;
+  irr+=vec3(.047,.073,.035)*(.88+.42*n.y);
+  irr*=.855+.145*n.y;
+  em=base*vec3(.052,.071,.061)*(.45+.5*n.y);
+ }
+ if(style==26){
+  base*=.83+.135*noise2(P.xz*.09)+.21*noise2(P.xz*.72);
+  irr*=vec3(.808,.862,.814);
+  float striping=step(.5,fract((P.x+.18*P.z)/21.));
+  base*=1.-.045*striping;
+  float lamp=pow(noise2(P.xz*.035),5.);
+  em=vec3(.265,.165,.047)*lamp;
+ }
  if(style==16)em=vec3(.16,.35,.37);
  vec3 c=base*mix(irr,moon*aoFactor,night)+em*night;
  if(coastMix>0.&&noon>.0&&dist<1550.){
@@ -235,6 +252,28 @@ void main(){
  water+=night*ref*vec3(1.1,.87,.66)*(.32+glitter*.64);
  gl_FragColor=vec4(finishColor(water,d),1.);
 }`;
+export const lakeFrag=common+shadows+`
+varying vec3 P;
+varying vec4 vMirror;
+uniform sampler2D mirrorMap;
+void main(){
+ vec3 v=cameraPosition-P;float d=length(v);v/=d;
+ vec2 p=P.xz;
+ float a=noise2(p*vec2(.19,.46)),b=noise2(p*vec2(.34,.98)),q=noise2(p*.015);
+ vec2 rm=.5+.5*vMirror.xy/vMirror.w;
+ vec2 ripple=vec2((a-.5)*.009,(b-.5)*.035+(a-.5)*.018);
+ vec3 refl=texture2D(mirrorMap,rm+ripple).rgb;
+ float edge=shadow(P,vec3(0.,1.,0.));
+ float glint=pow(sat(1.-length(p-vec2(4330.,-9130.))*.0021),1.46);
+ vec3 blue=mix(vec3(.169,.386,.559),vec3(.145,.457,.658),noon);
+ blue+=vec3(.315,.244,.164)*glint;
+ blue*=.91+.11*q+.054*a;
+ float f=pow(1.-sat(v.y),3.);
+ vec3 water=mix(blue,refl,.053+.40*f)*(.61+.39*edge);
+ water=mix(water,vec3(.021,.079,.149)+refl*(.435+f),night);
+ water+=vec3(.132,.157,.164)*((a-.5)*.37+(b-.5)*.35)*(1.-.69*night);
+ gl_FragColor=vec4(finishColor(water,d),1.);
+}`;
 export const skyVert=`
 varying vec3 dir;
 uniform mat4 inverseProjection;
@@ -266,6 +305,9 @@ void main(){
  vec3 cloudCol=mix(vec3(.324,.495,.635),vec3(.943,.934,.905),sat(.81-(f2-.42)*1.84+(f-f2)*3.));
  cloudCol=mix(cloudCol,vec3(1.),noon*.435);
  c=mix(c,cloudCol,cover*.79*smoothstep(-.007,.032,v.y));
+ vec3 clearSky=mix(vec3(.024,.426,.87),vec3(.81,.888,.945),pow(sat(1.-y),5.2));
+ float bank=smoothstep(.50,.647,f+.048*(f2-.5))*smoothstep(-.01,.045,y);
+ c=mix(c,mix(clearSky,vec3(.94,.953,.961),bank*.96),parkLight*.92);
  c+=vec3(1.,.68,.39)*pow(sat(dot(sun,v)),500.);
  vec3 nightSky=mix(vec3(.014,.035,.101),vec3(.128,.205,.345),pow(1.-y,10.));
  nightSky+=cover*vec3(.082,.071,.088)*smoothstep(0.,.24,y);
