@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.webp binary
+*.gz binary
+docs/index.html -diff
+docs/downloads/*.html -diff
+src/district.js -diff
+src/figure.js -diff
+src/islanddata.js -diff

@@ -1,0 +1,25 @@
+{
+  "name": "nyc-3d",
+  "version": "1.0.0",
+  "description": "Interactive 3D journey across New York Harbor from Lower Manhattan to Liberty Island",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "npm run model && npm run viewer",
+    "model": "node scripts/model.mjs",
+    "viewer": "node scripts/viewer.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node tests/check.mjs && node tests/control-tests.mjs && node tests/travel-check.mjs && node tests/livebundle.mjs && node tests/model.mjs"
+  },
+  "dependencies": {
+    "earcut": "3.2.4",
+    "fflate": "0.8.4",
+    "three": "0.179.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "linkedom": "0.18.15",
+    "gltf-validator": "2.0.0-dev.3.10"
+  }
+}
